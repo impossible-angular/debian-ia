@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # add -euxo to show all
-set -euo pipefail
+set -euxo pipefail
 
 export GREEN='\033[1;32m'
 export NC='\033[0m' # No Color (Reset)
@@ -97,7 +97,7 @@ OUTPUT_VIDEO="${ARTIST} - ${TITLE}.mkv"
 
 Y_SOURCE="https://www.youtube.com/watch?v="
 # $SR is not zero length
-if [ $SR='m' ]; then
+if [ "${SR}" = "m" ]; then
   Y_SOURCE="https://music.youtube.com/watch?v="
 fi
 
@@ -112,10 +112,10 @@ checkParamErrors() {
      fi
   fi
   # check parameter av for youtube music
-  if [ $SR='m' ]; then
+  if [ "${SR}" = "m" ]; then
     # $AV zero
     if [ -z "${AV}" ]; then
-        echoG "parameter -AV has to be 'a'"
+        echoG "for SR=youtube parameter -AV has to be 'a'"
         exit 1
     fi
   fi
@@ -154,7 +154,7 @@ makeTHUMBNAIL() {
   # $TH is not zero length
   if [[ -n "${TH}" && -f "${FULL_VIDEO}" ]]; then
     echoG "===== MAKE THUMBNAIL from VIDEO ======"
-    ffmpeg -ss ${TH} -i ${FULL_VIDEO} -frames:v 1 -update 1 -y "${THUMBNAIL}"
+    ffmpeg -ss "${TH}" -i "./${FULL_VIDEO}" -frames:v 1 -update 1 -y "./${THUMBNAIL}"
   fi
 }
 
@@ -163,12 +163,12 @@ makeAUDIO() {
   # full audio or cut
   # $ATO is zero length
   if [ -z ${ATO} ]; then
-    ffmpeg -i ${FULL_AUDIO} -map 0:a -c:a copy -metadata ARTIST="${ARTIST}" -metadata TITLE="${TITLE}" -y ${CUT_OPUS}
+    ffmpeg -i "./${FULL_AUDIO}" -map 0:a -c:a copy -metadata ARTIST="${ARTIST}" -metadata TITLE="${TITLE}" -y "./${CUT_OPUS}"
   else
-    ffmpeg -i ${FULL_AUDIO} -ss $ASS -to $ATO -map 0:a -c:a copy -metadata ARTIST="${ARTIST}" -metadata TITLE="${TITLE}" -y ${CUT_OPUS}
+    ffmpeg -i "./${FULL_AUDIO}" -ss $ASS -to $ATO -map 0:a -c:a copy -metadata ARTIST="${ARTIST}" -metadata TITLE="${TITLE}" -y "./${CUT_OPUS}"
   fi
   # set thumbnail
-  opustags --set-cover ${THUMBNAIL} ${CUT_OPUS} -o "${OUTPUT_AUDIO}" -y
+  opustags --set-cover "./${THUMBNAIL}" "./${CUT_OPUS}" -o "./${OUTPUT_AUDIO}" -y
   echoG "===== AUDIO created: ${OUTPUT_AUDIO} ======"
 }
 
@@ -177,16 +177,16 @@ makeVIDEO() {
   # full video or cut
   # $VTO is zero length
   if [ -z ${VTO} ]; then
-    ffmpeg -i ${FULL_VIDEO} -map 0:v -c:v copy -avoid_negative_ts make_zero -y ${CUT_VIDEO}
-    ffmpeg -i ${FULL_AUDIO} -map 0:a -c:a copy -avoid_negative_ts make_zero -y ${CUT_AUDIO}
+    ffmpeg -i "./${FULL_VIDEO}" -map 0:v -c:v copy -avoid_negative_ts make_zero -y "./${CUT_VIDEO}"
+    ffmpeg -i "./${FULL_AUDIO}" -map 0:a -c:a copy -avoid_negative_ts make_zero -y "./${CUT_AUDIO}"
   else
-    ffmpeg -i ${FULL_VIDEO} -ss ${VSS} -to ${VTO} -map 0:v -c:v copy -avoid_negative_ts make_zero -y ${CUT_VIDEO}
-    ffmpeg -i ${FULL_AUDIO} -ss ${ASS} -to ${ATO} -map 0:a -c:a copy -avoid_negative_ts make_zero -y ${CUT_AUDIO}
+    ffmpeg -i "./${FULL_VIDEO}" -ss ${VSS} -to ${VTO} -map 0:v -c:v copy -avoid_negative_ts make_zero -y "./${CUT_VIDEO}"
+    ffmpeg -i "./${FULL_AUDIO}" -ss ${ASS} -to ${ATO} -map 0:a -c:a copy -avoid_negative_ts make_zero -y "./${CUT_AUDIO}"
   fi
 
-  ffmpeg -i ${CUT_VIDEO} -i ${CUT_AUDIO} -map 0:v -map 1:a -c:v copy -c:a copy \
-         -attach "${THUMBNAIL}" \
-         -metadata:s:t filename="${THUMBNAIL}" \
+  ffmpeg -i "./${CUT_VIDEO}" -i "./${CUT_AUDIO}" -map 0:v -map 1:a -c:v copy -c:a copy \
+         -attach "./${THUMBNAIL}" \
+         -metadata:s:t filename="./${THUMBNAIL}" \
          -metadata:s:t mimetype="image/jpeg" \
          -metadata ARTIST="${ARTIST}" -metadata TITLE="${TITLE}" \
          -shortest \
