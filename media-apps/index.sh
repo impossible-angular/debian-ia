@@ -2,21 +2,22 @@
 
 show_menu() {
     clear
-    echo "============================================================"
-    echo -e "                       ${CYAN}MEDIA APPS${NC}"
-    echo "============================================================"
-    echo "    0) MAIN MENU"
-    echo "------------------------------------------------------------"
-    echo "    1) All media apps 1x"
-    echo "    2) Gimp"
-    echo "    3) Telegram"
-    echo "------------------------------------------------------------"
-    echo "    9) Show Log..."
-    echo "------------------------------------------------------------"
+    echoE "============================================================"
+    echoB "                       ${CYAN}MEDIA APPS${NC}"
+    echoE "============================================================"
+    echoE "    0) MAIN MENU"
+    echoE "------------------------------------------------------------"
+    echoE "    1) All media apps 1x"
+    echoE "    2) Gimp"
+    echoE "    3) Telegram"
+    echoE "    4) Jellyfin"
+    echoE "------------------------------------------------------------"
+    echoE "    9) Show Log..."
+    echoE "------------------------------------------------------------"
 }
 
 installed() {
-    echo -e "${CYAN}=========================Installation finished==============================${NC}"
+    echoB "========================= Installation finished ============================="
     read -p "Press [Enter] to return to the menu..."
 }
 
@@ -29,6 +30,7 @@ while true; do
         1) ./all-tools.sh; installed ;;
         2) ./gimp.sh; installed ;;
         3) ./telegram.sh; installed ;;
+        4) ./jellyfin.sh; installed ;;
         9) less $LOG_FILE ;;
         *) echo "Invalid option. Press Enter to try again."; read ;;
     esac
