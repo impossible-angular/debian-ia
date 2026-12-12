@@ -2,10 +2,11 @@
 set -euo pipefail
 
 echoG "====================================== Jellyfin ===================================="
-echoE "I will cretae 'jellyfin' user and create jellyfin dir with docker script in it."
+echoE "I will create 'jellyfin' user and create jellyfin dir with docker script in it."
 
-read -p "Install? - [y/n]" choice
-if [ ! "${choice^^}" = 'Y' ]; then
+echoB "Install? - [y/n]: "
+read -r YES_NO
+if [ ! "${YES_NO^^}" = 'Y' ]; then
   echoR "Installation canceled!"
   exit 0
 fi
@@ -18,7 +19,8 @@ JELLYFIN_UID="$(id -u jellyfin)"
 JELLYFIN_GID="$(id -g jellyfin)"
 
 #  create dirs if not exist
-read -p "Enter path for [jellyfin] dir. For [/srv/jellyfin] enter: [/srv] :" JELLYFIN_ROOT_DIR
+echoB "Enter path for [jellyfin] dir. For [/srv/jellyfin] enter: [/srv] : "
+read -r JELLYFIN_ROOT_DIR
 JELLYFIN_DIR="${JELLYFIN_ROOT_DIR}/jellyfin"
 
 echoG "Create ${JELLYFIN_DIR}/config, ${JELLYFIN_DIR}/cache, ${JELLYFIN_DIR}/media"
@@ -26,7 +28,7 @@ mkdir -p "${JELLYFIN_DIR}/config"
 mkdir -p "${JELLYFIN_DIR}/cache"
 mkdir -p "${JELLYFIN_DIR}/media"
 
-chown -R ${JELLYFIN_UID}:${JELLYFIN_GID} \
+chown -R "${JELLYFIN_UID}:${JELLYFIN_GID}" \
   "${JELLYFIN_DIR}/config" \
   "${JELLYFIN_DIR}/cache" \
   "${JELLYFIN_DIR}/media"
